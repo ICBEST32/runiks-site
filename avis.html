@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ton avis sur Runiks</title>
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="avis">
+
+<div class="entete">
+  <div class="fond-img" style="background-image:url(assets/img/marais_grenouille.jpg)"></div>
+  <h1 class="titre-or">Ton avis</h1>
+  <p>Runiks n'est pas encore sorti : c'est maintenant que ton avis compte le plus. On lit tout.</p>
+</div>
+
+<section style="padding-top:20px">
+  <form class="cadre parchemin formulaire revele" id="form">
+    <div class="champ">
+      <fieldset><legend>Ta note pour la démo</legend>
+        <div class="etoiles">
+          <input type="radio" name="note" id="n5" value="5"><label for="n5" title="5">★</label>
+          <input type="radio" name="note" id="n4" value="4"><label for="n4" title="4">★</label>
+          <input type="radio" name="note" id="n3" value="3"><label for="n3" title="3">★</label>
+          <input type="radio" name="note" id="n2" value="2"><label for="n2" title="2">★</label>
+          <input type="radio" name="note" id="n1" value="1"><label for="n1" title="1">★</label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="champ">
+      <fieldset><legend>Jusqu'où es-tu allé ?</legend>
+        <div class="puces">
+          <input type="radio" name="avancee" id="a1" value="Le village"><label for="a1">Le village</label>
+          <input type="radio" name="avancee" id="a2" value="La Grotte de l'Éveil"><label for="a2">La grotte</label>
+          <input type="radio" name="avancee" id="a3" value="La Mine de Crystalis"><label for="a3">La mine</label>
+          <input type="radio" name="avancee" id="a4" value="Le Marais de Sylvebrume"><label for="a4">Le marais</label>
+          <input type="radio" name="avancee" id="a5" value="J'ai tout fini"><label for="a5">J'ai tout fini !</label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="champ">
+      <fieldset><legend>Ce que tu as préféré</legend>
+        <div class="puces">
+          <input type="checkbox" name="aime" id="p1" value="Les combats"><label for="p1">Les combats</label>
+          <input type="checkbox" name="aime" id="p2" value="Les boss"><label for="p2">Les boss</label>
+          <input type="checkbox" name="aime" id="p3" value="L'exploration"><label for="p3">L'exploration</label>
+          <input type="checkbox" name="aime" id="p4" value="Les énigmes"><label for="p4">Les énigmes</label>
+          <input type="checkbox" name="aime" id="p5" value="Le village et les quêtes"><label for="p5">Le village</label>
+          <input type="checkbox" name="aime" id="p6" value="Le potager et la pêche"><label for="p6">Potager et pêche</label>
+          <input type="checkbox" name="aime" id="p7" value="Les graphismes"><label for="p7">Les graphismes</label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="champ">
+      <label for="ameliorer">Ce qu'on devrait améliorer</label>
+      <textarea id="ameliorer" name="ameliorer" placeholder="Trop dur ? Pas assez clair ? Dis-nous tout."></textarea>
+    </div>
+
+    <div class="champ">
+      <label for="bugs">Un bug ?</label>
+      <textarea id="bugs" name="bugs" placeholder="Où étais-tu, et que s'est-il passé ?"></textarea>
+    </div>
+
+    <div class="champ">
+      <label for="appareil">Tu as joué sur</label>
+      <select id="appareil" name="appareil">
+        <option>Ordinateur, clavier</option><option>Ordinateur, manette</option><option>Téléphone ou tablette</option>
+      </select>
+    </div>
+
+    <div class="champ">
+      <label for="pseudo">Ton pseudo (facultatif)</label>
+      <input type="text" id="pseudo" name="pseudo" maxlength="40" placeholder="Pour te remercier dans une prochaine vidéo">
+    </div>
+
+    <div style="text-align:center"><button class="btn" type="submit">✉ Envoyer mon avis</button></div>
+    <p class="note-discrete" id="note-envoi" style="text-align:center"></p>
+  </form>
+
+  <div class="cadre parchemin formulaire merci" id="merci">
+    <div class="grenouille">🐸</div>
+    <h2 style="color:#7a2a14;font-size:44px;font-family:Pixel">Coâ ! Merci !</h2>
+    <p id="merci-texte" style="font-size:18px">Ton avis est bien arrivé. Il va nous aider à faire un meilleur Runiks.</p>
+    <a class="btn" href="index.html" style="margin-top:14px">Retour à l'accueil</a>
+  </div>
+</section>
+
+<script src="assets/site.js"></script>
+<script>
+  // Adresse qui reçoit les avis (par exemple un formulaire Formspree : https://formspree.io/f/xxxxxx).
+  // Laisse vide tant qu'il n'y en a pas : l'avis est alors copié et la page itch.io s'ouvre pour le coller en commentaire.
+  const ADRESSE_AVIS = "";
+
+  const form = document.getElementById("form");
+  document.getElementById("note-envoi").textContent = ADRESSE_AVIS ? "" :
+    "Ton avis sera copié, puis la page du jeu s'ouvrira pour que tu le colles en commentaire.";
+
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const d = new FormData(form);
+    const note = d.get("note") ? "★".repeat(+d.get("note")) + "☆".repeat(5 - d.get("note")) : "pas de note";
+    const texte = [
+      `Avis sur la démo de Runiks : ${note}`,
+      d.get("avancee") && `Jusqu'où : ${d.get("avancee")}`,
+      d.getAll("aime").length && `J'ai aimé : ${d.getAll("aime").join(", ")}`,
+      d.get("ameliorer") && `À améliorer : ${d.get("ameliorer")}`,
+      d.get("bugs") && `Bug : ${d.get("bugs")}`,
+      `Joué sur : ${d.get("appareil")}`,
+      d.get("pseudo") && `Pseudo : ${d.get("pseudo")}`,
+    ].filter(Boolean).join("\n");
+
+    if (ADRESSE_AVIS) {
+      try {
+        const r = await fetch(ADRESSE_AVIS, { method: "POST", headers: { Accept: "application/json" }, body: d });
+        if (!r.ok) throw 0;
+      } catch { alert("L'envoi n'a pas marché. Réessaie dans un instant."); return; }
+    } else {
+      try { await navigator.clipboard.writeText(texte); } catch {}
+      window.open(LIENS.itch + "#comments", "_blank", "noopener");
+      document.getElementById("merci-texte").textContent =
+        "Ton avis est copié : colle-le (Ctrl+V) dans les commentaires de la page itch.io qui vient de s'ouvrir.";
+    }
+    form.style.display = "none";
+    document.getElementById("merci").classList.add("visible");
+    scrollTo({ top: 0, behavior: "smooth" });
+  };
+</script>
+</body>
+</html>

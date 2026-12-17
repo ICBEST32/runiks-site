@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soutenir Runiks · La cagnotte</title>
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="soutenir">
+
+<div class="entete">
+  <div class="fond-img" style="background-image:url(assets/img/marchand.jpg)"></div>
+  <h1 class="titre-or">Soutenir</h1>
+  <p>Runiks est fait par une petite équipe, sur son temps libre. Chaque don, même petit, se voit directement dans le jeu.</p>
+</div>
+
+<section style="padding-top:20px">
+  <div class="cadre parchemin cagnotte revele">
+    <div style="font-size:54px">💰</div>
+    <h2 style="color:#7a2a14">La cagnotte Runiks</h2>
+    <p style="font-size:18px;max-width:560px;margin:16px auto 28px">Vous avez été nombreux à nous dire que les textures et les animations pouvaient être meilleures.
+      Vous aviez raison. La cagnotte sert à financer ces nouveaux graphismes, pour que Runiks soit aussi beau qu'il est fun.</p>
+    <a class="btn" data-lien="cagnotte">❤ Participer à la cagnotte</a>
+    <p class="note-discrete">Paiement sécurisé sur Leetchi. Tu choisis le montant.</p>
+  </div>
+</section>
+
+<section style="padding-top:30px">
+  <div class="largeur">
+    <h2 class="section titre-or revele">À quoi ça sert ?</h2>
+    <div class="paliers">
+      <div class="palier cadre revele"><div class="icone">🎨</div><h3>Les textures</h3><p>Des décors redessinés : grottes, mine, marais et village.</p></div>
+      <div class="palier cadre revele d1"><div class="icone">🥷</div><h3>Les animations</h3><p>Un ninja plus fluide, des ennemis plus vivants, des boss plus impressionnants.</p></div>
+      <div class="palier cadre revele d2"><div class="icone">🎵</div><h3>Le son</h3><p>Des musiques et des bruitages à la hauteur de l'aventure.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="separateur"></div>
+
+<section>
+  <div class="largeur">
+    <h2 class="section titre-or revele">Aider autrement</h2>
+    <p class="sous revele d1">Pas besoin de donner de l'argent pour faire avancer Runiks.</p>
+    <div class="paliers">
+      <div class="palier cadre revele"><div class="icone">🕹️</div><h3>Joue et donne ton avis</h3><p>Chaque retour nous aide à corriger les bugs et à choisir la suite.</p>
+        <a class="btn petit" href="avis.html" style="margin-top:18px">Donner mon avis</a></div>
+      <div class="palier cadre revele d1"><div class="icone">📣</div><h3>Partage le jeu</h3><p>Envoie le lien à un ami, suis la chaîne et commente les vidéos.</p>
+        <button class="btn petit or" id="partager" style="margin-top:18px">Copier le lien</button></div>
+      <div class="palier cadre revele d2"><div class="icone">🤝</div><h3>Rejoins l'équipe</h3><p>Pixel artiste, dev Godot ou musicien ? Débutants bienvenus, ton nom ira dans les crédits.</p>
+        <a class="btn petit fantome" data-lien="discord" style="margin-top:18px">Rejoindre le Discord</a></div>
+    </div>
+  </div>
+</section>
+
+<script src="assets/site.js"></script>
+<script>
+  const b = document.getElementById("partager");
+  b.onclick = async () => {
+    const url = location.href.replace(/soutenir\.html.*$/, "");
+    try { if (navigator.share) await navigator.share({ title: "Runiks", url }); else { await navigator.clipboard.writeText(url); b.textContent = "Lien copié ✓"; } }
+    catch (e) {}
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runiks · Aventure ninja en pixel art</title>
+<meta name="description" content="Runiks, un jeu de plateforme et d'aventure ninja en pixel art. Joue gratuitement au Monde 1 dans ton navigateur.">
+<meta property="og:title" content="Runiks · Aventure ninja en pixel art">
+<meta property="og:description" content="Explore le village, retrouve les 3 parchemins et affronte le golem. Démo gratuite du Monde 1.">
+<meta property="og:image" content="assets/img/logo.png">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="accueil">
+
+<section class="hero">
+  <video class="fond" src="assets/video/hero.mp4" poster="assets/img/village.jpg" autoplay muted loop playsinline></video>
+  <canvas class="braises"></canvas>
+  <div class="contenu">
+    <span class="badge-demo">✦ DÉMO GRATUITE · MONDE 1 ✦</span>
+    <img class="logo" src="assets/img/logo.png" alt="Runiks">
+    <div class="accroche titre-or">Trois parchemins. Un ninja. Un monde à sauver.</div>
+    <p>Un jeu de plateforme et d'aventure en pixel art, jouable directement dans ton navigateur.</p>
+    <div class="actions">
+      <a class="btn" href="jouer.html">▶ Jouer gratuitement</a>
+      <a class="btn or" href="soutenir.html">❤ Soutenir le projet</a>
+    </div>
+  </div>
+  <a class="descendre" href="#histoire">▼ découvrir</a>
+</section>
+
+<section id="histoire">
+  <div class="largeur">
+    <h2 class="section titre-or revele">L'histoire</h2>
+    <p class="sous revele d1">Sur une petite île, trois parchemins protègent le monde depuis toujours. Aujourd'hui, ils ont disparu.
+      Papi Odon, le doyen du village, n'a plus que toi : retrouve-les avant que l'ombre ne s'étende.</p>
+    <div class="chiffres">
+      <div class="chiffre cadre revele"><b class="titre-or" data-compte="3">0</b><span>niveaux à explorer</span></div>
+      <div class="chiffre cadre revele d1"><b class="titre-or" data-compte="3">0</b><span>parchemins à retrouver</span></div>
+      <div class="chiffre cadre revele d2"><b class="titre-or" data-compte="4">0</b><span>villageois à aider</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="separateur"></div>
+
+<section>
+  <div class="largeur">
+    <h2 class="section titre-or revele">Le Monde 1</h2>
+    <p class="sous revele d1">Chaque parchemin t'attend au bout d'un niveau. Et chacun a son gardien.</p>
+    <div class="cartes">
+      <article class="carte cadre revele">
+        <div class="media"><video data-auto src="assets/video/golem_rouge.mp4" muted loop playsinline></video><span class="tag">Ouest</span></div>
+        <div class="texte"><h3>Grotte de l'Éveil</h3><p>Des énigmes dans le noir, une seule lanterne… et un golem qui garde la sortie.</p></div>
+      </article>
+      <article class="carte cadre revele d1">
+        <div class="media"><video data-auto src="assets/video/taupe_tourbillon.mp4" muted loop playsinline></video><span class="tag">Nord</span></div>
+        <div class="texte"><h3>Mine de Crystalis</h3><p>Une mine abandonnée, ses wagons, ses géodes et des cristaux bien cachés.</p></div>
+      </article>
+      <article class="carte cadre revele d2">
+        <div class="media"><video data-auto src="assets/video/marais_eau.mp4" muted loop playsinline></video><span class="tag">Est</span></div>
+        <div class="texte"><h3>Marais de Sylvebrume</h3><p>Perdu dans une brume épaisse. Seule Lili connaît le passage.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section style="background:linear-gradient(transparent,var(--bg2) 20%,var(--bg2) 80%,transparent)">
+  <div class="largeur duo">
+    <div class="revele">
+      <h2 class="titre-or" style="font-size:clamp(40px,5.5vw,64px)">LA BANDE-ANNONCE</h2>
+      <ul class="liste-pixel">
+        <li><b>Des combats nerveux</b> : poings, coups de pied, dash et shurikens.</li>
+        <li><b>Des boss</b> qui demandent de bien lire leurs attaques.</li>
+        <li><b>Des secrets partout</b> : faux murs, coffres cachés, cristaux.</li>
+        <li><b>Une manette ?</b> Branche-la, le jeu la reconnaît.</li>
+      </ul>
+      <a class="btn" href="jouer.html">▶ Lancer la démo</a>
+    </div>
+    <div class="telephone revele d1">
+      <video id="bande" data-auto src="assets/video/trailer.mp4" poster="assets/img/menu.jpg" muted loop playsinline></video>
+      <button class="son" id="son">🔇 SON</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="largeur">
+    <h2 class="section titre-or revele">Ton ninja</h2>
+    <p class="sous revele d1">Simple à prendre en main, difficile à maîtriser.</p>
+    <div class="cartes">
+      <article class="carte cadre revele">
+        <div class="media"><video data-auto src="assets/video/gob_combo.mp4" muted loop playsinline></video><span class="tag or">Combo</span></div>
+        <div class="texte"><h3>Corps à corps</h3><p>Enchaîne poings et coups de pied pour gagner de l'expérience.</p></div>
+      </article>
+      <article class="carte cadre revele d1">
+        <div class="media"><video data-auto src="assets/video/slime_shuriken.mp4" muted loop playsinline></video><span class="tag or">À distance</span></div>
+        <div class="texte"><h3>Shurikens</h3><p>Touche les ennemis de loin avant qu'ils ne t'approchent.</p></div>
+      </article>
+      <article class="carte cadre revele d2">
+        <div class="media"><video data-auto src="assets/video/lame.mp4" muted loop playsinline></video><span class="tag or">Secret</span></div>
+        <div class="texte"><h3>Le katana</h3><p>Une lame légendaire attend celui qui ira jusqu'au bout du temple.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="separateur"></div>
+
+<section>
+  <div class="largeur">
+    <h2 class="section titre-or revele">Le village</h2>
+    <p class="sous revele d1">Entre deux niveaux, l'île vit : des quêtes, un marchand, la pêche sur le petit pont du sud
+      et un potager qui continue de pousser même quand tu n'es pas là.</p>
+    <div class="galerie revele d2">
+      <figure class="cadre"><img data-zoom src="assets/img/village.jpg" alt="La place du village" loading="lazy"><figcaption>La place du village</figcaption></figure>
+      <figure class="cadre"><img data-zoom src="assets/img/marchand.jpg" alt="Le marchand" loading="lazy"><figcaption>Le marchand</figcaption></figure>
+      <figure class="cadre"><img data-zoom src="assets/img/mine.jpg" alt="La mine" loading="lazy"><figcaption>La mine de Crystalis</figcaption></figure>
+      <figure class="cadre"><img data-zoom src="assets/img/mine_wagon.jpg" alt="Le wagon de la mine" loading="lazy"><figcaption>Le wagon</figcaption></figure>
+      <figure class="cadre"><img data-zoom src="assets/img/marais.jpg" alt="Le marais" loading="lazy"><figcaption>Le marais de Sylvebrume</figcaption></figure>
+      <figure class="cadre"><img data-zoom src="assets/img/marais_grenouille.jpg" alt="La grenouille du marais" loading="lazy"><figcaption>Les habitants du marais</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="largeur">
+    <h2 class="section titre-or revele">La route</h2>
+    <p class="sous revele d1">Runiks avance mise à jour après mise à jour. Voici où on en est.</p>
+    <div class="route">
+      <div class="etape fait revele"><div class="point">✓</div><div class="bloc cadre"><h3>Le village et ses quêtes</h3><p>L'île, les villageois, le marchand, la pêche et le potager.</p></div></div>
+      <div class="etape fait revele"><div class="point">✓</div><div class="bloc cadre"><h3>Monde 1 : démo jouable</h3><p>La grotte, la mine et le marais. Disponible maintenant dans ton navigateur.</p></div></div>
+      <div class="etape encours revele"><div class="point">!</div><div class="bloc cadre"><h3>Nouvelles textures et animations</h3><p>Grâce à la cagnotte et aux artistes bénévoles, le jeu se refait une beauté.</p></div></div>
+      <div class="etape revele"><div class="point">2</div><div class="bloc cadre"><h3>Monde 2 : le désert</h3><p>La pierre de l'îlot mène plus loin… mais le chemin n'est pas encore ouvert.</p></div></div>
+      <div class="etape revele"><div class="point">?</div><div class="bloc cadre"><h3>Et ensuite</h3><p>D'autres mondes, d'autres boss. Dis-nous ce que tu veux voir.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="largeur">
+    <h2 class="section titre-or revele">Nos réseaux</h2>
+    <p class="sous revele d1">Suis l'aventure, vois les nouveautés en avant-première et parle directement avec l'équipe.</p>
+    <div class="reseaux">
+      <a class="reseau cadre revele" data-lien="discord">
+        <svg viewBox="0 0 24 24" fill="#5865F2"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.5 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 -.3 13.5.1 18a19.9 19.9 0 0 0 6 3l1.3-2.1a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1L18 21a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.7-13.6ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>
+        <div><h3>Discord</h3><p>Le serveur de la communauté : nouveautés, avis, recrutement.</p></div><span class="fleche">↗</span></a>
+      <a class="reseau cadre revele d1" data-lien="youtube">
+        <svg viewBox="0 0 24 24"><path fill="#FF0000" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8Z"/><path fill="#fff" d="m9.6 15.6 6.2-3.6-6.2-3.6z"/></svg>
+        <div><h3>YouTube</h3><p>Les coulisses du développement en vidéos courtes.</p></div><span class="fleche">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="appel">
+  <div class="fond-img"></div>
+  <h2 class="titre-or revele">PRÊT, PETIT NINJA ?</h2>
+  <p class="sous revele d1" style="color:var(--creme)">La démo est gratuite. Ton avis nous aide à faire le meilleur jeu possible.</p>
+  <div class="actions revele d2">
+    <a class="btn" href="jouer.html">▶ Jouer</a>
+    <a class="btn or" href="soutenir.html">❤ Soutenir</a>
+    <a class="btn fantome" href="avis.html">✎ Donner mon avis</a>
+  </div>
+</section>
+
+<script src="assets/site.js"></script>
+<script>
+  const v = document.getElementById("bande"), b = document.getElementById("son");
+  b.onclick = () => { v.muted = !v.muted; b.textContent = v.muted ? "🔇 SON" : "🔊 SON"; if (!v.muted) { v.currentTime = 0; v.play(); } };
+</script>
+</body>
+</html>

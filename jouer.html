@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jouer à Runiks · Démo gratuite</title>
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="jouer">
+
+<div class="entete">
+  <div class="fond-img" style="background-image:url(assets/img/mine_wagon.jpg)"></div>
+  <h1 class="titre-or">Jouer</h1>
+  <p>La démo du Monde 1, gratuite, directement dans ton navigateur. Rien à installer.</p>
+</div>
+
+<section style="padding-top:20px">
+  <div class="cadre cadre-jeu revele">
+    <div class="ecran" id="ecran">
+      <div style="text-align:center">
+        <img src="assets/img/logo.png" alt="" style="width:min(230px,40vw);margin:0 auto 22px">
+        <button class="btn" id="lancer">▶ LANCER LE JEU</button>
+        <p style="color:var(--creme2);font-size:15px;margin-top:18px">Le jeu pèse environ 40 Mo : le premier chargement peut prendre quelques secondes.</p>
+      </div>
+    </div>
+    <div class="barre">
+      <span>💾 Ta partie est sauvegardée dans ton navigateur · 🖥️ Conseillé sur ordinateur</span>
+      <a class="btn petit fantome" data-lien="itch">Ouvrir sur itch.io ↗</a>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:20px">
+  <div class="largeur">
+    <h2 class="section titre-or revele">Les commandes</h2>
+    <div class="touches">
+      <div class="touche cadre revele"><kbd>ZQSD</kbd><span>ou les flèches : se déplacer</span></div>
+      <div class="touche cadre revele d1"><kbd>Espace</kbd><span>Sauter</span></div>
+      <div class="touche cadre revele d2"><kbd>Ctrl</kbd><span>Courir et dash</span></div>
+      <div class="touche cadre revele"><kbd>K</kbd><span>Coup de poing</span></div>
+      <div class="touche cadre revele d1"><kbd>L</kbd><span>Coup de pied</span></div>
+      <div class="touche cadre revele d2"><kbd>J</kbd><span>Shurikens</span></div>
+      <div class="touche cadre revele"><kbd>E</kbd><span>Inventaire</span></div>
+      <div class="touche cadre revele d1"><kbd>M</kbd><span>Carte et quêtes</span></div>
+      <div class="touche cadre revele d2"><kbd>Échap</kbd><span>Pause et réglages</span></div>
+    </div>
+    <p class="sous revele" style="margin-top:34px">🎮 Une manette ? Branche-la avant de lancer le jeu, elle est reconnue automatiquement.<br>
+      Le bouton en bas à droite du jeu le passe en plein écran.</p>
+    <div style="text-align:center;margin-top:40px" class="revele">
+      <a class="btn or" href="avis.html">✎ Tu as joué ? Donne ton avis</a>
+    </div>
+  </div>
+</section>
+
+<script src="assets/site.js"></script>
+<script>
+  // Le jeu ne se charge qu'au clic, pour ne pas télécharger 40 Mo à chaque visite.
+  document.getElementById("lancer").onclick = () => {
+    document.getElementById("ecran").innerHTML =
+      '<iframe src="https://itch.io/embed-upload/21546611?color=1a0d15" allowfullscreen allow="autoplay; fullscreen; gamepad" title="Runiks"></iframe>';
+  };
+</script>
+</body>
+</html>
