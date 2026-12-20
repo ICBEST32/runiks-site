@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jouer à Runiks · Démo gratuite</title>
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/style.css?v=5">
-<script src="assets/verrou.js?v=5"></script>
+<link rel="stylesheet" href="assets/style.css?v=6">
+<script src="assets/verrou.js?v=6"></script>
 </head>
 <body data-page="jouer">
 
@@ -25,7 +25,7 @@
       </div>
     </div>
     <div class="barre">
-      <span>💾 Ta partie est sauvegardée dans ton navigateur · 🖥️ Conseillé sur ordinateur</span>
+      <span><span id="etat-sauvegarde">☁️ Ta partie est sauvegardée sur ton compte</span> · 🖥️ Conseillé sur ordinateur</span>
     </div>
   </div>
 </section>
@@ -52,9 +52,31 @@
   </div>
 </section>
 
-<script src="assets/site.js?v=5"></script>
-<script src="assets/compte.js?v=5"></script>
+<script src="assets/site.js?v=6"></script>
+<script src="assets/compte.js?v=6"></script>
 <script>
+// Sauvegarde sur le compte : le jeu (iframe itch.io) demande et envoie sa sauvegarde par postMessage,
+// la page la range dans Supabase (table « sauvegardes », chacun ne voit que la sienne).
+const NOMS_SAUVEGARDE = ["progression.cfg", "succes.cfg", "potager.cfg", "marchand.cfg"];
+window.addEventListener("message", async ev => {
+  if (!/^https:\/\/[a-z0-9-]+\.itch\.zone$/.test(ev.origin) || typeof ev.data !== "string") return;
+  let m; try { m = JSON.parse(ev.data); } catch { return; }
+  if (!m || typeof m !== "object") return;
+  const etat = document.getElementById("etat-sauvegarde");
+  const c = await Compte.charger(); const u = await Compte.utilisateur();
+  if (!c || !u) return;
+  if (m.runiks === "charger") {
+    const { data } = await c.from("sauvegardes").select("fichiers, t").maybeSingle();
+    ev.source.postMessage(JSON.stringify({ runiks: "sauvegarde", fichiers: data ? data.fichiers : null, t: data ? data.t : 0 }), ev.origin);
+  } else if (m.runiks === "sauver" && m.fichiers && typeof m.fichiers === "object") {
+    const fichiers = {};
+    for (const n of NOMS_SAUVEGARDE) if (typeof m.fichiers[n] === "string") fichiers[n] = m.fichiers[n];
+    const { error } = await c.from("sauvegardes").upsert({ id: u.id, fichiers, t: +m.t || 0, maj: new Date().toISOString() });
+    if (etat) etat.textContent = error ? "⚠️ Sauvegarde sur le compte impossible pour l'instant"
+      : "☁️ Partie sauvegardée sur ton compte à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  }
+});
+
 (async function () {
   const zone = document.getElementById("porte-texte");
   const jeu = () => {
