@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mon compte · Runiks</title>
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/style.css?v=3">
-<script src="assets/verrou.js?v=3"></script>
+<link rel="stylesheet" href="assets/style.css?v=4">
+<script src="assets/verrou.js?v=4"></script>
 </head>
 <body data-page="compte">
 
@@ -37,6 +37,8 @@
           <input id="i-email" type="email" required autocomplete="email" placeholder="toi@exemple.fr"></div>
         <div class="champ"><label for="i-mdp">Mot de passe</label>
           <input id="i-mdp" type="password" required minlength="8" autocomplete="new-password" placeholder="8 caractères minimum"></div>
+        <label class="case-cocher" id="ligne-prevenir"><input id="i-prevenir" type="checkbox" checked>
+          <span>🎄 Préviens-moi par e-mail quand la bêta ouvre, le 25 décembre à minuit</span></label>
         <button class="btn" type="submit">✦ Créer mon compte</button>
         <p class="note-discrete">Tu vas recevoir un e-mail pour confirmer ton adresse.</p>
       </form>
@@ -64,8 +66,11 @@
       <h2 class="pixel" id="salut" style="font-size:38px;color:#5a3416">Salut, ninja !</h2>
       <p id="statut"></p>
       <div class="decompte" data-decompte id="decompte-compte"></div>
+      <label class="case-cocher centre" id="ligne-prevenir-joueur" hidden><input id="j-prevenir" type="checkbox">
+        <span>🎄 Me prévenir par e-mail à l'ouverture de la bêta</span></label>
       <div class="actions-compte">
         <a class="btn" href="jouer.html" id="aller-jouer">▶ Aller jouer</a>
+        <a class="btn or" href="admin.html" id="aller-panneau" hidden>👑 Panneau admin</a>
         <button class="btn fantome" id="deco">Se déconnecter</button>
       </div>
     </div>
@@ -74,8 +79,8 @@
   </div>
 </section>
 
-<script src="assets/site.js?v=3"></script>
-<script src="assets/compte.js?v=3"></script>
+<script src="assets/site.js?v=4"></script>
+<script src="assets/compte.js?v=4"></script>
 <script>
 (async function () {
   const $ = id => document.getElementById(id);
@@ -86,6 +91,7 @@
     if (/Invalid login/i.test(t)) return "E-mail ou mot de passe incorrect.";
     if (/Email not confirmed/i.test(t)) return "Confirme d'abord ton adresse avec le lien reçu par e-mail.";
     if (/already registered|already been registered/i.test(t)) return "Un compte existe déjà avec cet e-mail : connecte-toi.";
+    if (/Database error saving new user/i.test(t)) return "Ce pseudo est déjà pris : choisis-en un autre.";
     if (/rate limit/i.test(t)) return "Trop d'essais d'un coup : réessaie dans quelques minutes.";
     if (/Password/i.test(t)) return "Mot de passe trop faible : 8 caractères minimum.";
     return "Oups, ça n'a pas marché : " + t;
@@ -106,6 +112,9 @@
     else $("statut").textContent = "Ton compte est prêt. La bêta s'ouvre le 25 décembre à minuit :";
     $("decompte-compte").hidden = p.admin || Compte.ouvert();
     $("aller-jouer").hidden = !(p.admin || Compte.ouvert());
+    $("aller-panneau").hidden = !p.admin;
+    $("ligne-prevenir-joueur").hidden = Compte.ouvert();
+    $("j-prevenir").checked = p.prevenir;
     leverVerrou(p);
     lancerDecompte(afficher);
   }
@@ -119,7 +128,7 @@
 
   $("f-inscription").onsubmit = async e => {
     e.preventDefault(); const f = e.target; occupe(f, true);
-    const { data, error } = await Compte.inscrire($("i-pseudo").value.trim(), $("i-email").value.trim(), $("i-mdp").value);
+    const { data, error } = await Compte.inscrire($("i-pseudo").value.trim(), $("i-email").value.trim(), $("i-mdp").value, $("i-prevenir").checked);
     occupe(f, false);
     if (error) return dire(erreur(error));
     if (data.user && data.user.identities && data.user.identities.length === 0)
@@ -152,12 +161,19 @@
     f.hidden = true; dire("✔ Mot de passe changé.", true); afficher();
   };
 
+  $("j-prevenir").onchange = async e => {
+    const { error } = await Compte.rpc("choisir_prevenir", { oui: e.target.checked });
+    if (error) { e.target.checked = !e.target.checked; return dire(erreur(error)); }
+    dire(e.target.checked ? "✔ On te préviendra par e-mail le 25 décembre." : "✔ C'est noté, pas d'e-mail à l'ouverture.", true);
+  };
+
   $("deco").onclick = async () => { await Compte.deconnecter(); $("message").hidden = true; afficher(); };
 
   await Compte.charger();
   Compte.surChangement(ev => { if (ev === "PASSWORD_RECOVERY") { $("bloc-visiteur").hidden = true; $("f-nouveau").hidden = false; } });
   if (q.has("bienvenue")) dire("✔ Adresse confirmée, bienvenue dans Runiks !", true);
   if (q.has("nouveau")) { $("f-nouveau").hidden = false; }
+  if (Compte.ouvert()) $("ligne-prevenir").hidden = true;
   afficher();
 })();
 </script>

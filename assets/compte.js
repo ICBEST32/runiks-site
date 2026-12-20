@@ -37,13 +37,14 @@ const Compte = (() => {
   async function profil() {
     const c = await charger(); const u = await utilisateur();
     if (!c || !u) return null;
-    const { data } = await c.from("profils").select("pseudo, admin").eq("id", u.id).maybeSingle();
-    return { id: u.id, email: u.email, pseudo: (data && data.pseudo) || (u.user_metadata || {}).pseudo || "", admin: !!(data && data.admin) };
+    const { data } = await c.from("profils").select("pseudo, admin, prevenir").eq("id", u.id).maybeSingle();
+    return { id: u.id, email: u.email, pseudo: (data && data.pseudo) || (u.user_metadata || {}).pseudo || "",
+             admin: !!(data && data.admin), prevenir: !!(data && data.prevenir) };
   }
 
-  async function inscrire(pseudo, email, mdp) {
+  async function inscrire(pseudo, email, mdp, prevenir) {
     const c = await charger();
-    return c.auth.signUp({ email, password: mdp, options: { data: { pseudo }, emailRedirectTo: ADRESSE_SITE + "compte.html?bienvenue=1" } });
+    return c.auth.signUp({ email, password: mdp, options: { data: { pseudo, prevenir: !!prevenir }, emailRedirectTo: ADRESSE_SITE + "compte.html?bienvenue=1" } });
   }
   async function connecter(email, mdp) { const c = await charger(); return c.auth.signInWithPassword({ email, password: mdp }); }
   async function deconnecter() { const c = await charger(); if (c) await c.auth.signOut(); }
@@ -54,9 +55,12 @@ const Compte = (() => {
   async function nouveauMdp(mdp) { const c = await charger(); return c.auth.updateUser({ password: mdp }); }
   async function surChangement(f) { const c = await charger(); if (c) c.auth.onAuthStateChange((e, s) => f(e, s)); }
 
+  // Fonctions de la base (panneau admin, choix « préviens-moi ») : la base refuse ce qui n'est pas permis
+  async function rpc(nom, args) { const c = await charger(); return c.rpc(nom, args || {}); }
+
   function ouvert() { return Date.now() >= OUVERTURE.getTime(); }
 
-  return { actif, charger, utilisateur, profil, inscrire, connecter, deconnecter, oubli, nouveauMdp, surChangement, ouvert };
+  return { actif, charger, utilisateur, profil, inscrire, connecter, deconnecter, oubli, nouveauMdp, surChangement, ouvert, rpc };
 })();
 
 // Décompte : remplit tous les éléments [data-decompte] (jours, heures, minutes, secondes)
@@ -88,6 +92,12 @@ function lancerDecompte(fini) {
   liens.insertBefore(a, liens.querySelector(".btn"));
   const p = await Compte.profil().catch(() => null);
   if (p) a.textContent = "👤 " + (p.pseudo || "Mon compte");
+  if (p && p.admin) {
+    const b = document.createElement("a");
+    b.href = "admin.html"; b.textContent = "👑 Panneau";
+    if (document.body.dataset.page === "admin") b.className = "actif";
+    liens.insertBefore(b, a);
+  }
   leverVerrou(p);
 })();
 
