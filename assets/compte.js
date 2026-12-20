@@ -2,8 +2,8 @@
 // Les deux valeurs ci-dessous sont PUBLIQUES (adresse du projet et clé « anon »), on peut les
 // mettre dans le site sans risque : la sécurité est faite par les règles de la base (RLS).
 const SUPABASE = {
-  url: "",        // ex. https://abcdefgh.supabase.co
-  cle: "",        // clé « anon public » (Project Settings > API)
+  url: "https://aatlwyucgklixhgrjsus.supabase.co",
+  cle: "sb_publishable_aRp05NhkKfG7JjoypjZc4w_OV4K3b3o",   // clé publique (publishable)
 };
 
 // Ouverture de la bêta : 25 décembre 2026 à 00:00, heure de Paris.
