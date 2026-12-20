@@ -8,7 +8,8 @@ const SUPABASE = {
 
 // Ouverture de la bêta : 25 décembre 2026 à 00:00, heure de Paris.
 const OUVERTURE = new Date("2026-12-25T00:00:00+01:00");
-const ADRESSE_SITE = "https://icbest32.github.io/runiks-site/";
+// Adresse du site (runiks.vercel.app, ou l ancienne GitHub Pages) : les liens des e-mails ramènent au même endroit
+const ADRESSE_SITE = new URL(".", location.href).href;
 
 const Compte = (() => {
   let client = null;
