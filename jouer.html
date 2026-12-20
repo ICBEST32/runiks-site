@@ -64,7 +64,10 @@ window.addEventListener("message", async ev => {
   if (!m || typeof m !== "object") return;
   const etat = document.getElementById("etat-sauvegarde");
   const c = await Compte.charger(); const u = await Compte.utilisateur();
-  if (!c || !u) return;
+  if (!c || !u) {
+    if (m.runiks === "sauver" && etat) etat.innerHTML = '⚠️ Tu n\'es plus connecté : <a href="compte.html" target="_blank" rel="noopener">reconnecte-toi</a> pour sauvegarder sur ton compte';
+    return;
+  }
   if (m.runiks === "charger") {
     const { data } = await c.from("sauvegardes").select("fichiers, t").maybeSingle();
     ev.source.postMessage(JSON.stringify({ runiks: "sauvegarde", fichiers: data ? data.fichiers : null, t: data ? data.t : 0 }), ev.origin);
