@@ -88,4 +88,16 @@ function lancerDecompte(fini) {
   liens.insertBefore(a, liens.querySelector(".btn"));
   const p = await Compte.profil().catch(() => null);
   if (p) a.textContent = "👤 " + (p.pseudo || "Mon compte");
+  leverVerrou(p);
 })();
+
+// Avant l'ouverture : un admin voit tout le site, les autres sont renvoyés vers le décompte
+function leverVerrou(p) {
+  const html = document.documentElement;
+  if (!html.classList.contains("avant")) return;
+  if (p && p.admin) { html.classList.remove("avant", "bloque"); return; }
+  if (html.classList.contains("bloque")) location.replace("index.html");
+}
+// Si le menu n'existe pas (page sans en-tête), on vérifie quand même
+if (!document.querySelector(".nav .liens") && document.documentElement.classList.contains("bloque"))
+  Compte.profil().catch(() => null).then(leverVerrou);

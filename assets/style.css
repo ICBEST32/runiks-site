@@ -276,3 +276,24 @@ footer small { color: #7d6670; display: block; margin-top: 30px; text-align: cen
   background: rgba(12, 5, 9, .72); box-shadow: 0 0 0 3px var(--or3); }
 .bandeau-beta .pixel { color: var(--or); font-size: clamp(18px, 3.4vw, 26px); }
 #porte { background: rgba(12, 5, 9, .78); padding: 26px clamp(16px, 4vw, 40px) 30px; box-shadow: 0 0 0 3px var(--or3); }
+
+/* Avant l'ouverture de la bêta : seulement le décompte et le compte */
+html.bloque body { visibility: hidden; }
+#attente { display: none; }
+html.avant body[data-page=accueil] > *:not(#attente):not(.nav) { display: none !important; }
+html.avant #attente { display: grid; }
+html.avant .nav .liens a:not([href="compte.html"]) { display: none; }
+html.avant footer { display: none; }
+#attente { position: relative; min-height: 100vh; place-items: center; text-align: center; overflow: hidden; padding: 100px 20px 60px; }
+#attente .fond { position: absolute; inset: -20px; background: url(img/village.jpg) center / cover; filter: blur(6px) brightness(.35); image-rendering: pixelated; }
+#attente .contenu { position: relative; z-index: 2; }
+#attente .logo { width: min(300px, 62vw); margin: 0 auto 10px; filter: drop-shadow(0 0 40px rgba(214, 58, 47, .45)); }
+#attente .titre { font-family: "Pixel"; font-size: clamp(26px, 5vw, 46px); color: var(--or); margin: 14px 0 4px; text-shadow: 0 4px 0 var(--ombre); }
+#attente .date { color: var(--creme2); font-size: 18px; margin-bottom: 10px; }
+#attente .decompte { margin: 26px 0 34px; }
+#attente .case-temps { min-width: clamp(72px, 18vw, 140px); padding: 18px 8px 12px; }
+#attente .case-temps b { font-size: clamp(42px, 9vw, 88px); }
+#attente .deja { margin-top: 18px; color: var(--creme2); font-size: 15px; }
+#attente canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+#attente .logo { animation: flotte 5s ease-in-out infinite; }
+[hidden] { display: none !important; }

@@ -70,7 +70,7 @@ const LIENS = {
   addEventListener("keydown", e => { if (e.key === "Escape") vis.classList.remove("ouverte"); });
 
   // Braises qui montent (en-tête)
-  const toile = document.querySelector("canvas.braises");
+  const toile = [...document.querySelectorAll("canvas.braises")].find(c => c.offsetParent !== null);
   if (toile && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const c = toile.getContext("2d"); let W, H; const parts = [];
     const taille = () => { W = toile.width = toile.offsetWidth; H = toile.height = toile.offsetHeight; };

@@ -6,6 +6,7 @@
 <title>Mon compte · Runiks</title>
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/style.css">
+<script src="assets/verrou.js"></script>
 </head>
 <body data-page="compte">
 
@@ -64,7 +65,7 @@
       <p id="statut"></p>
       <div class="decompte" data-decompte id="decompte-compte"></div>
       <div class="actions-compte">
-        <a class="btn" href="jouer.html">▶ Aller jouer</a>
+        <a class="btn" href="jouer.html" id="aller-jouer">▶ Aller jouer</a>
         <button class="btn fantome" id="deco">Se déconnecter</button>
       </div>
     </div>
@@ -104,6 +105,8 @@
     else if (Compte.ouvert()) $("statut").textContent = "La bêta est ouverte, bon jeu !";
     else $("statut").textContent = "Ton compte est prêt. La bêta s'ouvre le 25 décembre à minuit :";
     $("decompte-compte").hidden = p.admin || Compte.ouvert();
+    $("aller-jouer").hidden = !(p.admin || Compte.ouvert());
+    leverVerrou(p);
     lancerDecompte(afficher);
   }
 
