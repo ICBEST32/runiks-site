@@ -61,11 +61,17 @@
     // Le jeu ne se charge qu'au clic, pour ne pas télécharger 40 Mo à chaque visite.
     zone.innerHTML = `<button class="btn" id="lancer">▶ LANCER LE JEU</button>
       <p style="color:var(--creme2);font-size:15px;margin-top:18px">Le jeu pèse environ 40 Mo : le premier chargement peut prendre quelques secondes.</p>`;
-    document.getElementById("lancer").onclick = () => {
-      document.getElementById("ecran").innerHTML =
-        '<iframe src="https://itch.io/embed-upload/21546611?color=1a0d15" allowfullscreen allow="autoplay; fullscreen; gamepad" title="Runiks"></iframe>';
+    document.getElementById("lancer").onclick = async () => {
+      // L'adresse du jeu n'est pas dans le site : la base ne la donne qu'aux comptes connectés
+      // (avant le 25 décembre, seulement à l'admin).
+      const { data, error } = await Compte.rpc("lien_jeu");
+      if (error || !data) { zone.innerHTML = `<p style="color:var(--creme2)">Connecte-toi pour jouer.</p><a class="btn" href="compte.html">▶ Se connecter</a>`; return; }
+      const f = document.createElement("iframe");
+      f.src = data; f.allowFullscreen = true; f.allow = "autoplay; fullscreen; gamepad"; f.title = "Runiks";
+      document.getElementById("ecran").replaceChildren(f);
     };
   };
+  const esc = t => String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const attente = (texte, bouton) => {
     zone.innerHTML = `<div class="pixel titre-or" style="font-size:clamp(22px,4vw,34px)">LA BÊTA OUVRE DANS</div>
       <div class="decompte" data-decompte></div>
@@ -76,10 +82,10 @@
   function choisir() {
     if (p && p.admin) return jeu();
     if (!Compte.ouvert()) {
-      if (p) return attente("✔ Ton compte <b>" + (p.pseudo || "") + "</b> est prêt : rendez-vous le 25 décembre à minuit !");
+      if (p) return attente("✔ Ton compte <b>" + esc(p.pseudo) + "</b> est prêt : rendez-vous le 25 décembre à minuit !");
       return attente("Crée ton compte dès maintenant pour être prêt le jour J.", '<a class="btn" href="compte.html">✦ Créer mon compte</a>');
     }
-    if (p || !Compte.actif()) return jeu();
+    if (p) return jeu();
     zone.innerHTML = `<div class="pixel titre-or" style="font-size:clamp(22px,4vw,34px)">LA BÊTA EST OUVERTE !</div>
       <p style="color:var(--creme2);margin:10px 0 18px">Connecte-toi ou crée ton compte gratuit pour jouer.</p>
       <a class="btn" href="compte.html">▶ Créer un compte / Se connecter</a>`;
