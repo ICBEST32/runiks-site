@@ -91,7 +91,7 @@
     if (/Invalid login/i.test(t)) return "E-mail ou mot de passe incorrect.";
     if (/Email not confirmed/i.test(t)) return "Confirme d'abord ton adresse avec le lien reçu par e-mail.";
     if (/already registered|already been registered/i.test(t)) return "Un compte existe déjà avec cet e-mail : connecte-toi.";
-    if (/Database error saving new user/i.test(t)) return "Ce pseudo est déjà pris : choisis-en un autre.";
+    if (/Database error saving new user/i.test(t)) return "Ce pseudo est déjà pris ou réservé : choisis-en un autre.";
     if (/rate limit/i.test(t)) return "Trop d'essais d'un coup : réessaie dans quelques minutes.";
     if (/Password/i.test(t)) return "Mot de passe trop faible : 8 caractères minimum.";
     return "Oups, ça n'a pas marché : " + t;
