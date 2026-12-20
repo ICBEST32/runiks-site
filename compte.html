@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon compte · Runiks</title>
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="compte">
+
+<div class="entete">
+  <div class="fond-img" style="background-image:url(assets/img/village.jpg)"></div>
+  <h1 class="titre-or">Ton compte</h1>
+  <p>Crée ton compte ninja pour jouer à la bêta de Runiks dès son ouverture.</p>
+</div>
+
+<section style="padding-top:20px">
+  <div class="cadre parchemin formulaire compte revele">
+
+    <div id="indispo" class="message-compte" hidden>
+      Les comptes arrivent très bientôt. Reviens dans quelques heures !
+    </div>
+
+    <!-- Pas connecté -->
+    <div id="bloc-visiteur" hidden>
+      <div class="onglets">
+        <button class="onglet actif" data-onglet="inscription">Créer un compte</button>
+        <button class="onglet" data-onglet="connexion">Se connecter</button>
+      </div>
+
+      <form id="f-inscription" class="volet">
+        <div class="champ"><label for="i-pseudo">Pseudo</label>
+          <input id="i-pseudo" type="text" required minlength="3" maxlength="20" autocomplete="nickname" placeholder="NinjaDuVillage"></div>
+        <div class="champ"><label for="i-email">E-mail</label>
+          <input id="i-email" type="email" required autocomplete="email" placeholder="toi@exemple.fr"></div>
+        <div class="champ"><label for="i-mdp">Mot de passe</label>
+          <input id="i-mdp" type="password" required minlength="8" autocomplete="new-password" placeholder="8 caractères minimum"></div>
+        <button class="btn" type="submit">✦ Créer mon compte</button>
+        <p class="note-discrete">Tu vas recevoir un e-mail pour confirmer ton adresse.</p>
+      </form>
+
+      <form id="f-connexion" class="volet" hidden>
+        <div class="champ"><label for="c-email">E-mail</label>
+          <input id="c-email" type="email" required autocomplete="email"></div>
+        <div class="champ"><label for="c-mdp">Mot de passe</label>
+          <input id="c-mdp" type="password" required autocomplete="current-password"></div>
+        <button class="btn" type="submit">▶ Se connecter</button>
+        <p class="note-discrete"><a href="#" id="lien-oubli">Mot de passe oublié ?</a></p>
+      </form>
+    </div>
+
+    <!-- Nouveau mot de passe (après le lien reçu par e-mail) -->
+    <form id="f-nouveau" class="volet" hidden>
+      <div class="champ"><label for="n-mdp">Nouveau mot de passe</label>
+        <input id="n-mdp" type="password" required minlength="8" autocomplete="new-password"></div>
+      <button class="btn" type="submit">✔ Enregistrer</button>
+    </form>
+
+    <!-- Connecté -->
+    <div id="bloc-joueur" hidden style="text-align:center">
+      <img src="assets/img/logo.png" alt="" style="width:min(200px,40vw);margin:0 auto 18px">
+      <h2 class="pixel" id="salut" style="font-size:38px;color:#5a3416">Salut, ninja !</h2>
+      <p id="statut"></p>
+      <div class="decompte" data-decompte id="decompte-compte"></div>
+      <div class="actions-compte">
+        <a class="btn" href="jouer.html">▶ Aller jouer</a>
+        <button class="btn fantome" id="deco">Se déconnecter</button>
+      </div>
+    </div>
+
+    <p id="message" class="message-compte" hidden></p>
+  </div>
+</section>
+
+<script src="assets/site.js"></script>
+<script src="assets/compte.js"></script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id);
+  const dire = (t, ok) => { const m = $("message"); m.hidden = false; m.textContent = t; m.classList.toggle("ok", !!ok); };
+  const occupe = (f, oui) => f.querySelectorAll("button, input").forEach(e => e.disabled = oui);
+  const erreur = e => {
+    const t = (e && e.message) || "";
+    if (/Invalid login/i.test(t)) return "E-mail ou mot de passe incorrect.";
+    if (/Email not confirmed/i.test(t)) return "Confirme d'abord ton adresse avec le lien reçu par e-mail.";
+    if (/already registered|already been registered/i.test(t)) return "Un compte existe déjà avec cet e-mail : connecte-toi.";
+    if (/rate limit/i.test(t)) return "Trop d'essais d'un coup : réessaie dans quelques minutes.";
+    if (/Password/i.test(t)) return "Mot de passe trop faible : 8 caractères minimum.";
+    return "Oups, ça n'a pas marché : " + t;
+  };
+
+  if (!Compte.actif()) { $("indispo").hidden = false; return; }
+
+  const q = new URLSearchParams(location.search);
+
+  async function afficher() {
+    const p = await Compte.profil();
+    $("bloc-visiteur").hidden = !!p;
+    $("bloc-joueur").hidden = !p;
+    if (!p) return;
+    $("salut").textContent = "Salut, " + (p.pseudo || "ninja") + " !";
+    if (p.admin) $("statut").innerHTML = "👑 Compte <b>administrateur</b> : tu peux déjà jouer à la bêta.";
+    else if (Compte.ouvert()) $("statut").textContent = "La bêta est ouverte, bon jeu !";
+    else $("statut").textContent = "Ton compte est prêt. La bêta s'ouvre le 25 décembre à minuit :";
+    $("decompte-compte").hidden = p.admin || Compte.ouvert();
+    lancerDecompte(afficher);
+  }
+
+  document.querySelectorAll(".onglet").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".onglet").forEach(o => o.classList.toggle("actif", o === b));
+    $("f-inscription").hidden = b.dataset.onglet !== "inscription";
+    $("f-connexion").hidden = b.dataset.onglet !== "connexion";
+    $("message").hidden = true;
+  });
+
+  $("f-inscription").onsubmit = async e => {
+    e.preventDefault(); const f = e.target; occupe(f, true);
+    const { data, error } = await Compte.inscrire($("i-pseudo").value.trim(), $("i-email").value.trim(), $("i-mdp").value);
+    occupe(f, false);
+    if (error) return dire(erreur(error));
+    if (data.user && data.user.identities && data.user.identities.length === 0)
+      return dire("Un compte existe déjà avec cet e-mail : connecte-toi.");
+    f.reset();
+    dire("📬 C'est presque fini ! Clique sur le lien de l'e-mail qu'on vient de t'envoyer (regarde aussi dans les spams).", true);
+  };
+
+  $("f-connexion").onsubmit = async e => {
+    e.preventDefault(); const f = e.target; occupe(f, true);
+    const { error } = await Compte.connecter($("c-email").value.trim(), $("c-mdp").value);
+    occupe(f, false);
+    if (error) return dire(erreur(error));
+    $("message").hidden = true; afficher();
+  };
+
+  $("lien-oubli").onclick = async e => {
+    e.preventDefault();
+    const email = $("c-email").value.trim();
+    if (!email) return dire("Écris ton e-mail au-dessus, puis clique à nouveau sur « Mot de passe oublié ».");
+    const { error } = await Compte.oubli(email);
+    dire(error ? erreur(error) : "📬 Si un compte existe avec cet e-mail, tu vas recevoir un lien pour choisir un nouveau mot de passe.", !error);
+  };
+
+  $("f-nouveau").onsubmit = async e => {
+    e.preventDefault(); const f = e.target; occupe(f, true);
+    const { error } = await Compte.nouveauMdp($("n-mdp").value);
+    occupe(f, false);
+    if (error) return dire(erreur(error));
+    f.hidden = true; dire("✔ Mot de passe changé.", true); afficher();
+  };
+
+  $("deco").onclick = async () => { await Compte.deconnecter(); $("message").hidden = true; afficher(); };
+
+  await Compte.charger();
+  Compte.surChangement(ev => { if (ev === "PASSWORD_RECOVERY") { $("bloc-visiteur").hidden = true; $("f-nouveau").hidden = false; } });
+  if (q.has("bienvenue")) dire("✔ Adresse confirmée, bienvenue dans Runiks !", true);
+  if (q.has("nouveau")) { $("f-nouveau").hidden = false; }
+  afficher();
+})();
+</script>
+</body>
+</html>

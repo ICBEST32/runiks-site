@@ -12,21 +12,19 @@
 <div class="entete">
   <div class="fond-img" style="background-image:url(assets/img/mine_wagon.jpg)"></div>
   <h1 class="titre-or">Jouer</h1>
-  <p>La démo du Monde 1, gratuite, directement dans ton navigateur. Rien à installer.</p>
+  <p>La bêta du Monde 1, gratuite, directement dans ton navigateur. Ouverture le 25 décembre à minuit !</p>
 </div>
 
 <section style="padding-top:20px">
   <div class="cadre cadre-jeu revele">
     <div class="ecran" id="ecran">
-      <div style="text-align:center">
-        <img src="assets/img/logo.png" alt="" style="width:min(230px,40vw);margin:0 auto 22px">
-        <button class="btn" id="lancer">▶ LANCER LE JEU</button>
-        <p style="color:var(--creme2);font-size:15px;margin-top:18px">Le jeu pèse environ 40 Mo : le premier chargement peut prendre quelques secondes.</p>
+      <div style="text-align:center" id="porte">
+        <img src="assets/img/logo.png" alt="" style="width:min(230px,40vw);margin:0 auto 18px">
+        <div id="porte-texte"><p style="color:var(--creme2)">Chargement…</p></div>
       </div>
     </div>
     <div class="barre">
       <span>💾 Ta partie est sauvegardée dans ton navigateur · 🖥️ Conseillé sur ordinateur</span>
-      <a class="btn petit fantome" data-lien="itch">Ouvrir sur itch.io ↗</a>
     </div>
   </div>
 </section>
@@ -54,12 +52,39 @@
 </section>
 
 <script src="assets/site.js"></script>
+<script src="assets/compte.js"></script>
 <script>
-  // Le jeu ne se charge qu'au clic, pour ne pas télécharger 40 Mo à chaque visite.
-  document.getElementById("lancer").onclick = () => {
-    document.getElementById("ecran").innerHTML =
-      '<iframe src="https://itch.io/embed-upload/21546611?color=1a0d15" allowfullscreen allow="autoplay; fullscreen; gamepad" title="Runiks"></iframe>';
+(async function () {
+  const zone = document.getElementById("porte-texte");
+  const jeu = () => {
+    // Le jeu ne se charge qu'au clic, pour ne pas télécharger 40 Mo à chaque visite.
+    zone.innerHTML = `<button class="btn" id="lancer">▶ LANCER LE JEU</button>
+      <p style="color:var(--creme2);font-size:15px;margin-top:18px">Le jeu pèse environ 40 Mo : le premier chargement peut prendre quelques secondes.</p>`;
+    document.getElementById("lancer").onclick = () => {
+      document.getElementById("ecran").innerHTML =
+        '<iframe src="https://itch.io/embed-upload/21546611?color=1a0d15" allowfullscreen allow="autoplay; fullscreen; gamepad" title="Runiks"></iframe>';
+    };
   };
+  const attente = (texte, bouton) => {
+    zone.innerHTML = `<div class="pixel titre-or" style="font-size:clamp(22px,4vw,34px)">LA BÊTA OUVRE DANS</div>
+      <div class="decompte" data-decompte></div>
+      <p style="color:var(--creme2);margin:10px 0 18px">${texte}</p>${bouton || ""}`;
+    lancerDecompte(choisir);
+  };
+  const p = await Compte.profil().catch(() => null);
+  function choisir() {
+    if (p && p.admin) return jeu();
+    if (!Compte.ouvert()) {
+      if (p) return attente("✔ Ton compte <b>" + (p.pseudo || "") + "</b> est prêt : rendez-vous le 25 décembre à minuit !");
+      return attente("Crée ton compte dès maintenant pour être prêt le jour J.", '<a class="btn" href="compte.html">✦ Créer mon compte</a>');
+    }
+    if (p || !Compte.actif()) return jeu();
+    zone.innerHTML = `<div class="pixel titre-or" style="font-size:clamp(22px,4vw,34px)">LA BÊTA EST OUVERTE !</div>
+      <p style="color:var(--creme2);margin:10px 0 18px">Connecte-toi ou crée ton compte gratuit pour jouer.</p>
+      <a class="btn" href="compte.html">▶ Créer un compte / Se connecter</a>`;
+  }
+  choisir();
+})();
 </script>
 </body>
 </html>

@@ -17,13 +17,18 @@
   <video class="fond" src="assets/video/hero.mp4" poster="assets/img/village.jpg" autoplay muted loop playsinline></video>
   <canvas class="braises"></canvas>
   <div class="contenu">
-    <span class="badge-demo">✦ DÉMO GRATUITE · MONDE 1 ✦</span>
+    <span class="badge-demo">✦ BÊTA GRATUITE · MONDE 1 ✦</span>
     <img class="logo" src="assets/img/logo.png" alt="Runiks">
     <div class="accroche titre-or">Trois parchemins. Un ninja. Un monde à sauver.</div>
     <p>Un jeu de plateforme et d'aventure en pixel art, jouable directement dans ton navigateur.</p>
     <div class="actions">
       <a class="btn" href="jouer.html">▶ Jouer gratuitement</a>
       <a class="btn or" href="soutenir.html">❤ Soutenir le projet</a>
+    </div>
+    <div class="bandeau-beta" id="bandeau-beta">
+      <div class="pixel">🎄 LA BÊTA OUVRE LE 25 DÉCEMBRE</div>
+      <div class="decompte" data-decompte></div>
+      <a class="btn petit" href="compte.html">✦ Crée ton compte</a>
     </div>
   </div>
   <a class="descendre" href="#histoire">▼ découvrir</a>
@@ -164,6 +169,12 @@
 </section>
 
 <script src="assets/site.js"></script>
+<script src="assets/compte.js"></script>
+<script>
+  if (Compte.ouvert()) document.getElementById("bandeau-beta").innerHTML =
+    '<div class="pixel">🎄 LA BÊTA EST OUVERTE !</div><a class="btn petit" href="jouer.html" style="margin-top:12px">▶ Jouer maintenant</a>';
+  else lancerDecompte(() => location.reload());
+</script>
 <script>
   const v = document.getElementById("bande"), b = document.getElementById("son");
   b.onclick = () => { v.muted = !v.muted; b.textContent = v.muted ? "🔇 SON" : "🔊 SON"; if (!v.muted) { v.currentTime = 0; v.play(); } };

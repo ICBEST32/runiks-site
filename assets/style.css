@@ -250,3 +250,29 @@ footer small { color: #7d6670; display: block; margin-top: 30px; text-align: cen
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .revele { opacity: 1; transform: none; }
 }
+
+/* Comptes et décompte de la bêta */
+.formulaire input[type=email], .formulaire input[type=password] {
+  width: 100%; font: inherit; font-size: 16px; color: #3a2414; padding: 12px 14px; background: #fff8e6; border: 0;
+  box-shadow: inset 0 3px 0 rgba(90, 58, 34, .2), 0 0 0 3px #8a6038; outline: none;
+}
+.formulaire input:disabled, .formulaire button:disabled { opacity: .6; cursor: wait; }
+.compte { max-width: 560px; }
+.onglets { display: flex; gap: 10px; margin-bottom: 30px; }
+.onglet { flex: 1; font-family: "Pixel"; font-size: 20px; padding: 12px 10px 9px; cursor: pointer; border: 0;
+  background: rgba(90, 58, 34, .12); color: #7a5a3a; box-shadow: 0 0 0 3px #8a6038; }
+.onglet.actif { background: var(--rouge); color: #fff; box-shadow: inset 0 -4px 0 var(--rouge2), 0 0 0 3px #5a3a22; }
+.message-compte { margin: 22px 0 0; padding: 14px 16px; background: rgba(214, 58, 47, .12); box-shadow: 0 0 0 3px var(--rouge); color: #5a1a12; }
+.message-compte.ok { background: rgba(60, 160, 80, .14); box-shadow: 0 0 0 3px #3c8a4a; color: #1f4a26; }
+.actions-compte { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+.compte .btn.fantome { color: #5a3416; box-shadow: 0 0 0 3px #8a6038; }
+#statut { color: #5a3a22; }
+.decompte { display: flex; gap: clamp(8px, 2vw, 18px); justify-content: center; margin: 18px 0 6px; }
+.case-temps { min-width: clamp(64px, 14vw, 104px); padding: 12px 6px 8px; text-align: center; background: var(--ombre);
+  box-shadow: 0 0 0 3px var(--or3), 0 6px 0 3px var(--ombre); }
+.case-temps b { display: block; font-family: "Pixel"; font-weight: normal; font-size: clamp(34px, 7vw, 62px); line-height: 1; color: var(--or); }
+.case-temps span { font-family: "Pixel"; font-size: clamp(13px, 2.4vw, 17px); color: var(--creme2); text-transform: uppercase; }
+.bandeau-beta { position: relative; z-index: 2; margin: 26px auto 0; padding: 16px 20px 18px; max-width: 620px;
+  background: rgba(12, 5, 9, .72); box-shadow: 0 0 0 3px var(--or3); }
+.bandeau-beta .pixel { color: var(--or); font-size: clamp(18px, 3.4vw, 26px); }
+#porte { background: rgba(12, 5, 9, .78); padding: 26px clamp(16px, 4vw, 40px) 30px; box-shadow: 0 0 0 3px var(--or3); }
