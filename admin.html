@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Panneau admin · Runiks</title>
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/style.css?v=5">
-<script src="assets/verrou.js?v=5"></script>
+<link rel="stylesheet" href="assets/style.css?v=6">
+<script src="assets/verrou.js?v=6"></script>
 </head>
 <body data-page="admin">
 
@@ -40,6 +40,19 @@
   </div>
 
   <div class="cadre bloc-admin">
+    <h2>💬 Avis des joueurs</h2>
+    <p>Visibles par toi seul. Les joueurs ne voient jamais les avis des autres.</p>
+    <div class="outils-admin">
+      <input id="recherche-avis" type="search" placeholder="Chercher dans les avis…">
+      <label class="case-admin"><input type="checkbox" id="non-lus"> Non lus seulement</label>
+      <button class="btn fantome" id="rafraichir-avis">↻ Actualiser</button>
+      <button class="btn" id="export-avis">⬇ Export CSV</button>
+    </div>
+    <p id="resume-avis" class="note-discrete"></p>
+    <div id="liste-avis"><p class="vide">Chargement…</p></div>
+  </div>
+
+  <div class="cadre bloc-admin">
     <h2>👥 Joueurs inscrits</h2>
     <div class="outils-admin">
       <input id="recherche" type="search" placeholder="Chercher un pseudo ou un e-mail…">
@@ -56,8 +69,8 @@
 
 </main>
 
-<script src="assets/site.js?v=5"></script>
-<script src="assets/compte.js?v=5"></script>
+<script src="assets/site.js?v=6"></script>
+<script src="assets/compte.js?v=6"></script>
 <script>
 (async function () {
   const $ = id => document.getElementById(id);
@@ -130,7 +143,63 @@
     $("test-mail").disabled = false;
   };
 
-  charger(); etat();
+  // ---------- Avis ----------
+  let avis = [];
+  const etoiles = n => n ? "★".repeat(n) + "☆".repeat(5 - n) : "sans note";
+  function afficherAvis() {
+    const q = $("recherche-avis").value.trim().toLowerCase();
+    const liste = avis.filter(a => (!$("non-lus").checked || !a.lu) &&
+      (!q || [a.pseudo, a.email, a.ameliorer, a.bugs, a.avancee, (a.aime || []).join(" ")].join(" ").toLowerCase().includes(q)));
+    $("liste-avis").innerHTML = liste.length ? liste.map(a => `
+      <div class="carte-avis${a.lu ? " lu" : ""}" data-id="${a.id}">
+        <div class="tete-avis"><b>${esc(a.pseudo || "(sans pseudo)")}</b> <span class="email-avis">${esc(a.email)}</span>
+          <span class="etoiles-avis">${etoiles(a.note)}</span><span class="date-avis">${date(a.cree_le)}</span></div>
+        ${a.avancee ? `<p><i>Jusqu'où :</i> ${esc(a.avancee)}</p>` : ""}
+        ${(a.aime || []).length ? `<p><i>A aimé :</i> ${esc(a.aime.join(", "))}</p>` : ""}
+        ${a.ameliorer ? `<p><i>À améliorer :</i> ${esc(a.ameliorer)}</p>` : ""}
+        ${a.bugs ? `<p class="bug-avis"><i>Bug :</i> ${esc(a.bugs)}</p>` : ""}
+        ${a.appareil ? `<p class="note-discrete">Joué sur : ${esc(a.appareil)}</p>` : ""}
+        <div class="actions-avis"><button class="btn fantome" data-lu>${a.lu ? "Marquer non lu" : "✔ Marquer lu"}</button>
+          <button class="btn fantome" data-suppr>🗑 Supprimer</button></div>
+      </div>`).join("") : `<p class="vide">${avis.length ? "Aucun avis ne correspond." : "Aucun avis pour l'instant."}</p>`;
+  }
+  async function chargerAvis() {
+    const { data, error } = await Compte.rpc("liste_avis");
+    if (error) { $("liste-avis").innerHTML = `<p class="vide">Erreur : ${esc(error.message)}</p>`; return; }
+    avis = data || [];
+    const notes = avis.filter(a => a.note).map(a => a.note);
+    $("resume-avis").textContent = avis.length + " avis, " + avis.filter(a => !a.lu).length + " non lus" +
+      (notes.length ? ", note moyenne " + (notes.reduce((x, y) => x + y, 0) / notes.length).toFixed(1) + " / 5" : "") + ".";
+    afficherAvis();
+  }
+  $("recherche-avis").oninput = afficherAvis;
+  $("non-lus").onchange = afficherAvis;
+  $("rafraichir-avis").onclick = chargerAvis;
+  $("liste-avis").onclick = async e => {
+    const carte = e.target.closest(".carte-avis"); if (!carte) return;
+    const id = +carte.dataset.id, a = avis.find(x => x.id === id);
+    if (e.target.hasAttribute("data-lu")) {
+      const { error } = await Compte.rpc("marquer_avis", { avis_id: id, est_lu: !a.lu });
+      if (error) return alert(error.message);
+      a.lu = !a.lu; chargerAvis();
+    } else if (e.target.hasAttribute("data-suppr")) {
+      if (!confirm("Supprimer définitivement cet avis ?")) return;
+      const { error } = await Compte.rpc("supprimer_avis", { avis_id: id });
+      if (error) return alert(error.message);
+      chargerAvis();
+    }
+  };
+  $("export-avis").onclick = () => {
+    const cel = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const csv = [["date", "pseudo", "email", "note", "jusqu_ou", "a_aime", "a_ameliorer", "bug", "appareil", "lu"].join(";")]
+      .concat(avis.map(a => [date(a.cree_le), a.pseudo, a.email, a.note, a.avancee, (a.aime || []).join(", "), a.ameliorer, a.bugs, a.appareil, a.lu ? "oui" : "non"].map(cel).join(";")))
+      .join("\r\n");
+    const l = document.createElement("a");
+    l.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+    l.download = "avis_runiks.csv"; l.click();
+  };
+
+  charger(); etat(); chargerAvis();
 })();
 </script>
 </body>

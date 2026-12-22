@@ -5,19 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ton avis sur Runiks</title>
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/style.css?v=5">
-<script src="assets/verrou.js?v=5"></script>
+<link rel="stylesheet" href="assets/style.css?v=6">
+<script src="assets/verrou.js?v=6"></script>
 </head>
 <body data-page="avis">
 
 <div class="entete">
   <div class="fond-img" style="background-image:url(assets/img/marais_grenouille.jpg)"></div>
   <h1 class="titre-or">Ton avis</h1>
-  <p>Runiks n'est pas encore sorti : c'est maintenant que ton avis compte le plus. On lit tout.</p>
+  <p>Ton avis part directement à l'équipe, lié à ton compte. Personne d'autre ne le voit.</p>
 </div>
 
 <section style="padding-top:20px">
-  <form class="cadre parchemin formulaire revele" id="form">
+  <div class="cadre parchemin formulaire" id="connexion" hidden style="text-align:center">
+    <h2 style="color:#7a2a14;font-size:36px;font-family:Pixel;margin-top:0">Connecte-toi d'abord</h2>
+    <p style="font-size:18px">Pour donner ton avis, il faut un compte Runiks. Ça prend une minute.</p>
+    <a class="btn" href="compte.html" style="margin-top:10px">Se connecter ou créer un compte</a>
+  </div>
+
+  <form class="cadre parchemin formulaire revele" id="form" hidden>
     <div class="champ">
       <fieldset><legend>Ta note pour la démo</legend>
         <div class="etoiles">
@@ -73,10 +79,6 @@
       </select>
     </div>
 
-    <div class="champ">
-      <label for="pseudo">Ton pseudo (facultatif)</label>
-      <input type="text" id="pseudo" name="pseudo" maxlength="40" placeholder="Pour te remercier dans une prochaine vidéo">
-    </div>
 
     <div style="text-align:center"><button class="btn" type="submit">✉ Envoyer mon avis</button></div>
     <p class="note-discrete" id="note-envoi" style="text-align:center"></p>
@@ -90,46 +92,44 @@
   </div>
 </section>
 
-<script src="assets/site.js?v=5"></script>
-<script src="assets/compte.js?v=5"></script>
+<script src="assets/site.js?v=6"></script>
+<script src="assets/compte.js?v=6"></script>
 <script>
-  // Adresse qui reçoit les avis (par exemple un formulaire Formspree : https://formspree.io/f/xxxxxx).
-  // Laisse vide tant qu'il n'y en a pas : l'avis est alors copié et la page itch.io s'ouvre pour le coller en commentaire.
-  const ADRESSE_AVIS = "";
-
+(async function () {
   const form = document.getElementById("form");
-  document.getElementById("note-envoi").textContent = ADRESSE_AVIS ? "" :
-    "Ton avis sera copié, puis la page du jeu s'ouvrira pour que tu le colles en commentaire.";
+  const u = await Compte.utilisateur().catch(() => null);
+  if (!u) { document.getElementById("connexion").hidden = false; return; }
+  form.hidden = false;
+  const p = await Compte.profil().catch(() => null);
+  document.getElementById("note-envoi").textContent =
+    "Envoyé en tant que " + ((p && p.pseudo) || u.email) + ". Seule l'équipe de Runiks peut le lire.";
 
   form.onsubmit = async e => {
     e.preventDefault();
     const d = new FormData(form);
-    const note = d.get("note") ? "★".repeat(+d.get("note")) + "☆".repeat(5 - d.get("note")) : "pas de note";
-    const texte = [
-      `Avis sur la démo de Runiks : ${note}`,
-      d.get("avancee") && `Jusqu'où : ${d.get("avancee")}`,
-      d.getAll("aime").length && `J'ai aimé : ${d.getAll("aime").join(", ")}`,
-      d.get("ameliorer") && `À améliorer : ${d.get("ameliorer")}`,
-      d.get("bugs") && `Bug : ${d.get("bugs")}`,
-      `Joué sur : ${d.get("appareil")}`,
-      d.get("pseudo") && `Pseudo : ${d.get("pseudo")}`,
-    ].filter(Boolean).join("\n");
-
-    if (ADRESSE_AVIS) {
-      try {
-        const r = await fetch(ADRESSE_AVIS, { method: "POST", headers: { Accept: "application/json" }, body: d });
-        if (!r.ok) throw 0;
-      } catch { alert("L'envoi n'a pas marché. Réessaie dans un instant."); return; }
-    } else {
-      try { await navigator.clipboard.writeText(texte); } catch {}
-      window.open(LIENS.itch + "#comments", "_blank", "noopener");
-      document.getElementById("merci-texte").textContent =
-        "Ton avis est copié : colle-le (Ctrl+V) dans les commentaires de la page itch.io qui vient de s'ouvrir.";
+    const t = v => (v || "").toString().trim() || null;
+    const avis = {
+      note: d.get("note") ? +d.get("note") : null,
+      avancee: t(d.get("avancee")),
+      aime: d.getAll("aime"),
+      ameliorer: t(d.get("ameliorer")),
+      bugs: t(d.get("bugs")),
+      appareil: t(d.get("appareil")),
+    };
+    if (!avis.note && !avis.ameliorer && !avis.bugs && !avis.aime.length) {
+      alert("Mets au moins une note ou quelques mots."); return;
     }
+    const bouton = form.querySelector("button[type=submit]");
+    bouton.disabled = true;
+    const c = await Compte.charger();
+    const { error } = await c.from("avis").insert(avis);
+    bouton.disabled = false;
+    if (error) { alert("L'envoi n'a pas marché : " + error.message); return; }
     form.style.display = "none";
     document.getElementById("merci").classList.add("visible");
     scrollTo({ top: 0, behavior: "smooth" });
   };
+})();
 </script>
 </body>
 </html>
