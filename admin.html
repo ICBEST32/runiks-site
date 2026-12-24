@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Panneau admin · Runiks</title>
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/style.css?v=7">
-<script src="assets/verrou.js?v=7"></script>
+<link rel="stylesheet" href="assets/style.css?v=8">
+<script src="assets/verrou.js?v=8"></script>
 </head>
 <body data-page="admin">
 
@@ -22,19 +22,21 @@
   <div class="stats-admin">
     <div class="cadre stat-admin"><b id="n-inscrits">–</b><span>inscrits</span></div>
     <div class="cadre stat-admin"><b id="n-confirmes">–</b><span>e-mail confirmé</span></div>
-    <div class="cadre stat-admin"><b id="n-prevenir">–</b><span>à prévenir le 25</span></div>
-    <div class="cadre stat-admin"><b id="n-prevenus">–</b><span>déjà prévenus</span></div>
+    <div class="cadre stat-admin"><b id="n-prevenir">–</b><span>veulent les mises à jour</span></div>
+    <div class="cadre stat-admin"><b id="n-prevenus">–</b><span>prévenus de l'ouverture</span></div>
   </div>
 
   <div class="cadre bloc-admin">
-    <h2>🎄 Mail d'ouverture de la bêta</h2>
-    <p>Envoyé automatiquement le <b>25 décembre à 00:00</b> (heure de Paris) à chaque joueur
-       qui a confirmé son e-mail et coché « préviens-moi ». Chacun ne le reçoit qu'une fois.</p>
+    <h2>📬 Mail de nouvelle mise à jour</h2>
+    <p>Envoyé aux joueurs qui ont confirmé leur e-mail et coché « préviens-moi quand il y a une nouvelle mise à jour ».
+       Rien ne part tant que tu ne cliques pas sur « Envoyer aux joueurs ».</p>
     <div class="etat-ligne" id="etat-cle"><span class="pastille"></span><span>Clé Brevo…</span></div>
     <div class="etat-ligne" id="etat-prog"><span class="pastille"></span><span>Programmation…</span></div>
-    <div class="decompte" data-decompte style="margin:18px 0"></div>
+    <input id="maj-titre" class="champ-maj" type="text" maxlength="80" placeholder="Titre (ex : Le Monde 2 est arrivé !)">
+    <textarea id="maj-texte" class="champ-maj" rows="5" maxlength="2000" placeholder="Ce qui change dans cette mise à jour…"></textarea>
     <div class="outils-admin">
-      <button class="btn or" id="test-mail">✉ M'envoyer le mail de test</button>
+      <button class="btn or" id="test-mail">✉ M'envoyer un test</button>
+      <button class="btn" id="envoi-maj">📣 Envoyer aux joueurs</button>
       <span id="test-retour"></span>
     </div>
   </div>
@@ -61,7 +63,7 @@
     </div>
     <div class="table-admin">
       <table>
-        <thead><tr><th>Pseudo</th><th>E-mail</th><th>Confirmé</th><th>Préviens-moi</th><th>Inscrit le</th></tr></thead>
+        <thead><tr><th>Pseudo</th><th>E-mail</th><th>Confirmé</th><th>Mises à jour</th><th>Inscrit le</th></tr></thead>
         <tbody id="lignes"><tr><td colspan="5" class="vide">Chargement…</td></tr></tbody>
       </table>
     </div>
@@ -69,8 +71,8 @@
 
 </main>
 
-<script src="assets/site.js?v=7"></script>
-<script src="assets/compte.js?v=7"></script>
+<script src="assets/site.js?v=8"></script>
+<script src="assets/compte.js?v=8"></script>
 <script>
 (async function () {
   const $ = id => document.getElementById(id);
@@ -87,7 +89,6 @@
   }
   $("sous-titre").textContent = "Connecté en tant que " + p.pseudo + ".";
   $("panneau").hidden = false;
-  lancerDecompte();
 
   function ligneEtat(id, ok, texte) {
     const l = $(id); l.className = "etat-ligne " + (ok ? "ok" : "ko"); l.lastElementChild.textContent = texte;
@@ -97,8 +98,9 @@
     const { data, error } = await Compte.rpc("etat_envoi");
     if (error) return ligneEtat("etat-cle", false, "Impossible de lire l'état : " + error.message);
     ligneEtat("etat-cle", data.cle, data.cle ? "Clé Brevo rangée dans le coffre Supabase" : "Clé Brevo manquante : le mail ne partira pas (voir LISEZMOI)");
-    ligneEtat("etat-prog", data.programme, data.programme ? "Envoi programmé le 25/12 à 00:00" : "Envoi non programmé");
-    $("test-mail").disabled = !data.cle;
+    ligneEtat("etat-prog", data.envoyes > 0 || !Compte.ouvert(),
+      "Mail d'ouverture : " + (data.envoyes ? "envoyé à " + data.envoyes + " joueur(s)" : data.programme ? "part à minuit" : "pas envoyé"));
+    $("test-mail").disabled = $("envoi-maj").disabled = !data.cle;
   }
 
   function afficher() {
@@ -107,7 +109,7 @@
     $("lignes").innerHTML = liste.length ? liste.map(j => `<tr>
         <td>${j.admin ? "👑 " : ""}${esc(j.pseudo)}</td><td>${esc(j.email)}</td>
         <td class="${j.confirme ? "oui" : "non"}">${j.confirme ? "✔ oui" : "en attente"}</td>
-        <td class="${j.prevenir ? "oui" : "non"}">${j.prevenir ? (j.prevenu_le ? "✉ envoyé" : "✔ oui") : "non"}</td>
+        <td class="${j.prevenir_maj ? "oui" : "non"}">${j.prevenir_maj ? "✔ oui" : "non"}</td>
         <td>${date(j.cree_le)}</td></tr>`).join("")
       : `<tr><td colspan="5" class="vide">${joueurs.length ? "Aucun résultat." : "Personne pour l'instant."}</td></tr>`;
   }
@@ -118,7 +120,7 @@
     joueurs = data || [];
     $("n-inscrits").textContent = joueurs.length;
     $("n-confirmes").textContent = joueurs.filter(j => j.confirme).length;
-    $("n-prevenir").textContent = joueurs.filter(j => j.prevenir && j.confirme && !j.prevenu_le).length;
+    $("n-prevenir").textContent = joueurs.filter(j => j.prevenir_maj && j.confirme).length;
     $("n-prevenus").textContent = joueurs.filter(j => j.prevenu_le).length;
     afficher();
   }
@@ -128,19 +130,28 @@
 
   $("export").onclick = () => {
     const cel = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-    const csv = [["pseudo", "email", "confirme", "prevenir", "inscrit_le"].join(";")]
-      .concat(joueurs.map(j => [j.pseudo, j.email, j.confirme ? "oui" : "non", j.prevenir ? "oui" : "non", date(j.cree_le)].map(cel).join(";")))
+    const csv = [["pseudo", "email", "confirme", "mises_a_jour", "inscrit_le"].join(";")]
+      .concat(joueurs.map(j => [j.pseudo, j.email, j.confirme ? "oui" : "non", j.prevenir_maj ? "oui" : "non", date(j.cree_le)].map(cel).join(";")))
       .join("\r\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
     a.download = "joueurs_runiks.csv"; a.click();
   };
 
-  $("test-mail").onclick = async () => {
-    $("test-mail").disabled = true; $("test-retour").textContent = "Envoi…";
-    const { data, error } = await Compte.rpc("test_mail_beta");
-    $("test-retour").textContent = error ? "Erreur : " + error.message : "✔ Envoyé à " + data + " (regarde aussi les spams).";
-    $("test-mail").disabled = false;
+  async function mailMaj(fonction, texteOk) {
+    const titre = $("maj-titre").value.trim(), texte = $("maj-texte").value.trim();
+    if (!titre || !texte) { $("test-retour").textContent = "Écris d'abord un titre et un texte."; return false; }
+    $("test-mail").disabled = $("envoi-maj").disabled = true; $("test-retour").textContent = "Envoi…";
+    const { data, error } = await Compte.rpc(fonction, { titre, texte });
+    $("test-retour").textContent = error ? "Erreur : " + error.message : texteOk(data);
+    $("test-mail").disabled = $("envoi-maj").disabled = false;
+    return !error;
+  }
+  $("test-mail").onclick = () => mailMaj("test_mail_maj", d => "✔ Envoyé à " + d + " (regarde aussi les spams).");
+  $("envoi-maj").onclick = async () => {
+    const n = $("n-prevenir").textContent;
+    if (!confirm("Envoyer « " + $("maj-titre").value.trim() + " » à " + n + " joueur(s) ? On ne peut pas annuler.")) return;
+    if (await mailMaj("envoi_maj", d => "✔ Envoyé à " + d + " joueur(s).")) $("maj-titre").value = $("maj-texte").value = "";
   };
 
   // ---------- Avis ----------

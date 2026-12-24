@@ -38,14 +38,17 @@ const Compte = (() => {
   async function profil() {
     const c = await charger(); const u = await utilisateur();
     if (!c || !u) return null;
-    const { data } = await c.from("profils").select("pseudo, admin, prevenir").eq("id", u.id).maybeSingle();
+    const { data } = await c.from("profils").select("*").eq("id", u.id).maybeSingle();
     return { id: u.id, email: u.email, pseudo: (data && data.pseudo) || (u.user_metadata || {}).pseudo || "",
-             admin: !!(data && data.admin), prevenir: !!(data && data.prevenir) };
+             admin: !!(data && data.admin), prevenir: !!(data && data.prevenir),
+             maj: data && "prevenir_maj" in data ? !!data.prevenir_maj : null };   // null : colonne pas encore créée
   }
 
   async function inscrire(pseudo, email, mdp, prevenir) {
     const c = await charger();
-    return c.auth.signUp({ email, password: mdp, options: { data: { pseudo, prevenir: !!prevenir }, emailRedirectTo: ADRESSE_SITE + "compte.html?bienvenue=1" } });
+    // Avant l'ouverture, la case demande le mail d'ouverture ; après, les mails de mise à jour
+    const choix = ouvert() ? { prevenir: false, prevenir_maj: !!prevenir } : { prevenir: !!prevenir, prevenir_maj: false };
+    return c.auth.signUp({ email, password: mdp, options: { data: { pseudo, ...choix }, emailRedirectTo: ADRESSE_SITE + "compte.html?bienvenue=1" } });
   }
   async function connecter(email, mdp) { const c = await charger(); return c.auth.signInWithPassword({ email, password: mdp }); }
   async function deconnecter() { const c = await charger(); if (c) await c.auth.signOut(); }

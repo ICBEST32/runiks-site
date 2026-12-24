@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mon compte · Runiks</title>
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/style.css?v=7">
-<script src="assets/verrou.js?v=7"></script>
+<link rel="stylesheet" href="assets/style.css?v=8">
+<script src="assets/verrou.js?v=8"></script>
 </head>
 <body data-page="compte">
 
 <div class="entete">
   <div class="fond-img" style="background-image:url(assets/img/village.jpg)"></div>
   <h1 class="titre-or">Ton compte</h1>
-  <p>Crée ton compte ninja pour jouer à la bêta de Runiks dès son ouverture.</p>
+  <p>Crée ton compte ninja pour jouer gratuitement à Runiks et retrouver ta partie partout.</p>
 </div>
 
 <section style="padding-top:20px">
@@ -37,8 +37,8 @@
           <input id="i-email" type="email" required autocomplete="email" placeholder="toi@exemple.fr"></div>
         <div class="champ"><label for="i-mdp">Mot de passe</label>
           <input id="i-mdp" type="password" required minlength="8" autocomplete="new-password" placeholder="8 caractères minimum"></div>
-        <label class="case-cocher" id="ligne-prevenir"><input id="i-prevenir" type="checkbox" checked>
-          <span>🎄 Préviens-moi par e-mail quand la bêta ouvre, le 25 décembre à minuit</span></label>
+        <label class="case-cocher" id="ligne-prevenir"><input id="i-prevenir" type="checkbox">
+          <span id="t-prevenir">📬 Préviens-moi par e-mail quand il y a une nouvelle mise à jour</span></label>
         <button class="btn" type="submit">✦ Créer mon compte</button>
         <p class="note-discrete">Tu vas recevoir un e-mail pour confirmer ton adresse.</p>
       </form>
@@ -67,7 +67,7 @@
       <p id="statut"></p>
       <div class="decompte" data-decompte id="decompte-compte"></div>
       <label class="case-cocher centre" id="ligne-prevenir-joueur" hidden><input id="j-prevenir" type="checkbox">
-        <span>🎄 Me prévenir par e-mail à l'ouverture de la bêta</span></label>
+        <span id="t-prevenir-joueur">📬 Me prévenir par e-mail quand il y a une nouvelle mise à jour</span></label>
       <div class="actions-compte">
         <a class="btn" href="jouer.html" id="aller-jouer">▶ Aller jouer</a>
         <a class="btn or" href="admin.html" id="aller-panneau" hidden>👑 Panneau admin</a>
@@ -79,8 +79,8 @@
   </div>
 </section>
 
-<script src="assets/site.js?v=7"></script>
-<script src="assets/compte.js?v=7"></script>
+<script src="assets/site.js?v=8"></script>
+<script src="assets/compte.js?v=8"></script>
 <script>
 (async function () {
   const $ = id => document.getElementById(id);
@@ -101,6 +101,22 @@
 
   const q = new URLSearchParams(location.search);
 
+  // Avant l'ouverture, la case sert au mail du 25 ; après, aux mises à jour du jeu
+  function textes() {
+    if (Compte.ouvert()) {
+      $("t-prevenir").textContent = "📬 Préviens-moi par e-mail quand il y a une nouvelle mise à jour";
+      $("t-prevenir-joueur").textContent = "📬 Me prévenir par e-mail quand il y a une nouvelle mise à jour";
+    } else {
+      $("t-prevenir").textContent = $("t-prevenir-joueur").textContent = "📬 Préviens-moi par e-mail quand la bêta ouvre, à minuit";
+    }
+  }
+  textes();
+  if (!Compte.ouvert()) {
+    $("i-prevenir").checked = true;
+    // Page restée ouverte au passage de minuit : la case change de sens, donc on la décoche
+    setTimeout(() => { textes(); $("i-prevenir").checked = false; }, OUVERTURE.getTime() - Date.now() + 200);
+  }
+
   async function afficher() {
     const p = await Compte.profil();
     $("bloc-visiteur").hidden = !!p;
@@ -109,12 +125,14 @@
     $("salut").textContent = "Salut, " + (p.pseudo || "ninja") + " !";
     if (p.admin) $("statut").innerHTML = "👑 Compte <b>administrateur</b> : tu peux déjà jouer à la bêta.";
     else if (Compte.ouvert()) $("statut").textContent = "La bêta est ouverte, bon jeu !";
-    else $("statut").textContent = "Ton compte est prêt. La bêta s'ouvre le 25 décembre à minuit :";
+    else $("statut").textContent = "Ton compte est prêt. La bêta s'ouvre dans :";
     $("decompte-compte").hidden = p.admin || Compte.ouvert();
     $("aller-jouer").hidden = !(p.admin || Compte.ouvert());
     $("aller-panneau").hidden = !p.admin;
-    $("ligne-prevenir-joueur").hidden = Compte.ouvert();
-    $("j-prevenir").checked = p.prevenir;
+    textes();
+    // Après l'ouverture, la case concerne les mises à jour (cachée tant que la base ne la connaît pas)
+    $("ligne-prevenir-joueur").hidden = Compte.ouvert() && p.maj === null;
+    $("j-prevenir").checked = Compte.ouvert() ? !!p.maj : p.prevenir;
     leverVerrou(p);
     lancerDecompte(afficher);
   }
@@ -162,9 +180,11 @@
   };
 
   $("j-prevenir").onchange = async e => {
-    const { error } = await Compte.rpc("choisir_prevenir", { oui: e.target.checked });
+    const apres = Compte.ouvert();
+    const { error } = await Compte.rpc(apres ? "choisir_maj" : "choisir_prevenir", { oui: e.target.checked });
     if (error) { e.target.checked = !e.target.checked; return dire(erreur(error)); }
-    dire(e.target.checked ? "✔ On te préviendra par e-mail le 25 décembre." : "✔ C'est noté, pas d'e-mail à l'ouverture.", true);
+    dire(!e.target.checked ? "✔ C'est noté, tu ne recevras pas d'e-mail."
+      : apres ? "✔ On te préviendra par e-mail à chaque nouvelle mise à jour." : "✔ On te préviendra par e-mail à l'ouverture.", true);
   };
 
   $("deco").onclick = async () => { await Compte.deconnecter(); $("message").hidden = true; afficher(); };
@@ -173,7 +193,6 @@
   Compte.surChangement(ev => { if (ev === "PASSWORD_RECOVERY") { $("bloc-visiteur").hidden = true; $("f-nouveau").hidden = false; } });
   if (q.has("bienvenue")) dire("✔ Adresse confirmée, bienvenue dans Runiks !", true);
   if (q.has("nouveau")) { $("f-nouveau").hidden = false; }
-  if (Compte.ouvert()) $("ligne-prevenir").hidden = true;
   afficher();
 })();
 </script>
