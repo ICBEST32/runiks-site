@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jouer à Runiks · Démo gratuite</title>
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/style.css?v=6">
-<script src="assets/verrou.js?v=6"></script>
+<link rel="stylesheet" href="assets/style.css?v=7">
+<script src="assets/verrou.js?v=7"></script>
 </head>
 <body data-page="jouer">
 
@@ -52,8 +52,8 @@
   </div>
 </section>
 
-<script src="assets/site.js?v=6"></script>
-<script src="assets/compte.js?v=6"></script>
+<script src="assets/site.js?v=7"></script>
+<script src="assets/compte.js?v=7"></script>
 <script>
 // Sauvegarde sur le compte : le jeu (iframe itch.io) demande et envoie sa sauvegarde par postMessage,
 // la page la range dans Supabase (table « sauvegardes », chacun ne voit que la sienne).
@@ -83,9 +83,9 @@ window.addEventListener("message", async ev => {
 (async function () {
   const zone = document.getElementById("porte-texte");
   const jeu = () => {
-    // Le jeu ne se charge qu'au clic, pour ne pas télécharger 40 Mo à chaque visite.
+    // Le jeu ne se charge qu'au clic, pour ne pas télécharger 120 Mo à chaque visite.
     zone.innerHTML = `<button class="btn" id="lancer">▶ LANCER LE JEU</button>
-      <p style="color:var(--creme2);font-size:15px;margin-top:18px">Le jeu pèse environ 40 Mo : le premier chargement peut prendre quelques secondes.</p>`;
+      <p style="color:var(--creme2);font-size:15px;margin-top:18px">Le jeu pèse environ 120 Mo : le premier chargement peut prendre une minute ou deux selon ta connexion.</p>`;
     document.getElementById("lancer").onclick = async () => {
       // L'adresse du jeu n'est pas dans le site : la base ne la donne qu'aux comptes connectés
       // (avant le 25 décembre, seulement à l'admin).
